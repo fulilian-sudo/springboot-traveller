@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.yanqi.mapper.ProductMapper">
+
+	<!--批定删除-->
+	<delete id="deleteById">
+		delete from product where id =#{id}
+	</delete>
+
+	<!--新增产品-->
+	<insert id="save">
+		INSERT INTO `ssm_crud`.`product`
+		    (
+		     `productNum`,
+		     `productName`,
+		     `cityName`,
+		     `departureTime`,
+		     `productPrice`,
+		     `productDesc`,
+		     `productStatus`)
+		     VALUES (
+					#{productNum},
+		             #{productName},
+		             #{cityName},
+		             #{departureTime},
+		             #{productPrice},
+		             #{productDesc},
+		             #{productStatus})
+
+	</insert>
+
+	<!--查询所有-->
+	<select id="findAll" resultType="cn.yanqi.pojo.Product">
+		select * from product order by id desc
+	</select>
+
+	<!--修改之前根据id进行查询-->
+	<select id="editById" resultType="cn.yanqi.pojo.Product">
+		select * from product where id = #{id}
+	</select>
+
+	<!--修改产品-->
+	<update id="edit">
+		UPDATE `ssm_crud`.`product` SET
+		                                `productNum` = #{productNum},
+		                                `productName` = #{productName},
+		                                `cityName` = #{cityName},
+		                                `departureTime` = #{departureTime},
+		                                `productPrice` = #{productPrice},
+		                                `productDesc` = #{productDesc},
+		                                `productStatus` = #{productStatus}
+									WHERE `id` = #{id};
+
+	</update>
+
+</mapper>

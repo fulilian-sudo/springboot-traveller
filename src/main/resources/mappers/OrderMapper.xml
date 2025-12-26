@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.yanqi.mapper.OrderMapper">
+
+	<!--根据订单id  修改 order表信息-->
+	<update id="editOrder">
+		UPDATE `ssm_crud`.`orders` SET
+		                               `orderTime` = #{orderTime},
+		                               `peopleCount` = #{peopleCount},
+		                               `orderDesc` = #{orderDesc},
+		                               `payType` = #{payType},
+		                               `orderStatus` = #{orderStatus},
+		                               `productId` = #{productId},
+		                               `memberId` = #{memberId}
+									WHERE `id` = #{id};
+
+	</update>
+
+	<!--根据订单id  删除order_traveller中间表 订单和游客 之间关系-->
+	<delete id="delectOrderTravellerById">
+		delete from order_traveller where orderId = #{id}
+	</delete>
+
+	<!--根据订单id 删除订单信息-->
+	<delete id="deleteOrderById">
+		delete from orders where id = #{id}
+	</delete>
+
+
+	<!--先根据id查询订单信息-->
+	<select id="editById" resultType="cn.yanqi.pojo.Orders">
+		select * from orders where id = #{id}
+	</select>
+
+	<!--根据订单id 获取与订单相关联的游客id-->
+	<select id="getSelectTravlellerIdsByOrderId" resultType="java.lang.Integer">
+		select travellerId from order_traveller where orderId = #{id}
+	</select>
+
+
+
+	<!--在中间表order_traveller 添加  订单id  旅客id-->
+	<insert id="addOrderAndTraveller">
+		insert into order_traveller (orderId,travellerId) values
+		<foreach collection="travellerId" item="tid" separator=",">
+			(#{orderId}, #{tid})
+		</foreach>
+	</insert>
+
+	<!--根据订单orderNum 查询订单id-->
+	<select id="finByOrdersNum" resultType="java.lang.Integer">
+		select id from orders where orderNum = #{orderNum}
+	</select>
+
+	<!--新增订单-->
+	<insert id="save">
+		INSERT INTO `ssm_crud`.`orders` (
+		                                 `orderNum`,
+		                                 `orderTime`,
+		                                 `peopleCount`,
+		                                 `orderDesc`,
+		                                 `payType`,
+		                                 `orderStatus`,
+		                                 `productId`,
+		                                 `memberId`)
+		                                 VALUES (
+		                                         #{orderNum},
+		                                         #{orderTime},
+		                                         #{peopleCount},
+		                                         #{orderDesc},
+		                                         #{payType},
+		                                         #{orderStatus},
+		                                         #{productId},
+		                                         #{memberId});
+
+	</insert>
+
+
+
+	<!--查询订单详情-->
+	<resultMap id="findByIdfindById" type="orders" autoMapping="true">
+
+		<!--映射orders本身-->
+		<id property="id" column="oid"/>
+
+		<!--映射product-->
+		<association property="product" javaType="Product" autoMapping="true">
+			<id property="id" column="pid"/>
+		</association>
+
+		<!--映射member-->
+		<association property="member" javaType="Member" autoMapping="true">
+			<id property="id" column="mid"/>
+		</association>
+
+		<!--映射traveller-->
+		<collection property="travellers" javaType="List" ofType="Traveller" autoMapping="true">
+			<id property="id" column="tid"/>
+		</collection>
+	</resultMap>
+
+	<select id="findById" resultMap="findByIdfindById">
+		SELECT
+			*,
+			o.id as oid,
+			p.id as pid,
+			m.id as mid,
+			t.id as tid
+		FROM
+			orders o
+				LEFT JOIN product p ON o.productId = p.id
+				LEFT JOIN member m ON o.memberId = m.id
+				LEFT JOIN order_traveller ot on ot.orderId = o.id
+				LEFT JOIN traveller t ON ot.travellerId = t.id
+		where o.id = #{id}
+	</select>
+	
+	<!--查询所有订单-->
+	<resultMap id="findAllresultMap" type="orders" autoMapping="true">
+		<!--映射order-->
+		<id column="id" property="id"/>
+		<!--映射product-->
+		<association property="product" javaType="Product" autoMapping="true">
+			<id property="id" column="id"/>
+		</association>
+	</resultMap>
+	<select id="findAll" resultMap="findAllresultMap">
+		select * from orders o , product p where o.productId = p.id order by o.id desc
+	</select>
+
+	<update id="updateById">
+		update orders set productId = null where productId = #{id}
+	</update>
+
+
+
+</mapper>

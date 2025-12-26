@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.yanqi.mapper.UserMapper">
+
+	<!--认证-查询用户-->
+	<resultMap id="findUserByUserNameResultMap" type="UserInfo" autoMapping="true">
+		<!--映射user-->
+		<id property="id" column="u_id"/>
+		<!--映射role-->
+		<collection property="roles" ofType="cn.yanqi.pojo.Role" autoMapping="true">
+			<id property="id" column="r_id"/>
+		</collection>
+
+	</resultMap>
+	<select id="findUserByUserName" resultMap="findUserByUserNameResultMap">
+		SELECT
+				*,
+				u.id as u_id ,
+				r.id as r_id
+		FROM
+				users u ,
+				role r,
+				users_role ur
+		WHERE
+				ur.userId = u.id
+		  AND
+				ur.roleId = r.id
+		  and
+				u.username = #{s}
+	</select>
+
+	<!--查询所有-->
+	<select id="findAll" resultType="cn.yanqi.pojo.UserInfo">
+		select * from users
+	</select>
+
+	<!--新增用户-->
+	<insert id="save">
+		insert into users(email,username,password,phoneNum,status)
+		values(#{email},#{username},#{password},#{phoneNum},#{status})
+	</insert>
+
+	<!--用户详情-->
+	<resultMap id="findByIdResultMap" type="UserInfo" autoMapping="true">
+		<!--映射user-->
+		<id property="id" column="u_id"/>
+		<!--映射roles-->
+		<collection property="roles" ofType="cn.yanqi.pojo.Role" autoMapping="true">
+			<id property="id" column="r_id"/>
+			<!--映射permissions-->
+			<collection property="permissions" ofType="cn.yanqi.pojo.Permission" autoMapping="true">
+				<id property="id" column="p_id"/>
+			</collection>
+		</collection>
+
+	</resultMap>
+	<select id="findById" resultMap="findByIdResultMap">
+		SELECT
+				*,
+				r.id as r_id,
+				u.id as u_id,
+				p.id as p_id
+		FROM
+				users u
+						LEFT JOIN users_role ur ON ur.userId = u.id
+						left join role r on ur.roleId = r.id
+						left join role_permission rp on rp.roleId = r.id
+						left join permission p on rp.permissionId = p.id
+		where
+				u.id = #{id}
+	</select>
+
+	<!--根据用户id进行查询用户-->
+	<select id="findUserById" resultType="cn.yanqi.pojo.UserInfo">
+		select * from users where id = #{id}
+	</select>
+
+	<!--查询当前用户哪些角色可以添加-->
+	<select id="findUserByIdAndAllRole" resultType="cn.yanqi.pojo.Role">
+		select * from role where id not in (select roleId from users_role where userId = #{id})
+	</select>
+
+	<!--添加角色-->
+	<insert id="addRoleToUser">
+		INSERT INTO users_role (`userId`, `roleId`) VALUES (#{userId}, #{roleId});
+	</insert>
+
+	<!--先把用户对应角色表中的关系删除-->
+	<delete id="deleteUserRole">
+		delete  from users_role where userId = #{id}
+	</delete>
+
+	<!--删除用户-->
+	<delete id="deleteUser">
+		delete from users where id = #{id}
+	</delete>
+</mapper>
